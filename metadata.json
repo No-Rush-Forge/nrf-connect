@@ -1,0 +1,6 @@
+{
+  "name": "NRF Connect",
+  "description": "Professional video conferencing and client collaboration platform developed by NoRush Forge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
