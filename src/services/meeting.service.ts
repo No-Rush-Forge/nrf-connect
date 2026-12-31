@@ -15,6 +15,7 @@ import type {
   UserProfile,
 } from '../types';
 import { generateMeetingCode } from '../utils/meeting.utils';
+import { workerFetch } from './api-client';
 
 /**
  * Planned Cloudflare Workers REST API endpoints:
@@ -63,12 +64,24 @@ function writeMeetings(meetings: MeetingRecord[]): void {
 
 export const meetingService: IMeetingService = {
   async listMeetings() {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
+      return workerFetch<MeetingRecord[]>(APP_CONFIG.api.endpoints.meetings);
+    }
+
     await delay(140);
     const items = readMeetings();
     return { ok: true, data: items, isMock: APP_CONFIG.isMockMode };
   },
 
   async getMeetingByCode(code) {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
+      const res = await workerFetch<MeetingRecord>(APP_CONFIG.api.endpoints.meetingById(code));
+      if (!res.ok) {
+        return { ok: true, data: null, isMock: false };
+      }
+      return res;
+    }
+
     await delay(120);
     const normalized = code.trim().toLowerCase();
     const match = readMeetings().find((m) => m.code.toLowerCase() === normalized) ?? null;
@@ -76,14 +89,14 @@ export const meetingService: IMeetingService = {
   },
 
   async createMeeting(input, host) {
-    await delay(340);
     if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
-      return {
-        ok: false,
-        error: 'Backend meeting creation API is not yet configured.',
-        isMock: false,
-      };
+      return workerFetch<MeetingRecord>(APP_CONFIG.api.endpoints.meetings, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
     }
+
+    await delay(340);
 
     const code = generateMeetingCode();
     const nowIso = new Date().toISOString();
@@ -119,6 +132,19 @@ export const meetingService: IMeetingService = {
   },
 
   async updateMeetingStatus(code, status, durationSeconds) {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
+      if (status === 'completed') {
+        return workerFetch<MeetingRecord>(APP_CONFIG.api.endpoints.endMeeting(code), {
+          method: 'POST',
+          body: JSON.stringify({ durationSeconds }),
+        });
+      }
+      return workerFetch<MeetingRecord>(APP_CONFIG.api.endpoints.meetingById(code), {
+        method: 'PATCH',
+        body: JSON.stringify({ status, durationSeconds }),
+      });
+    }
+
     await delay(180);
     const normalized = code.trim().toLowerCase();
     const items = readMeetings();
@@ -143,6 +169,12 @@ export const meetingService: IMeetingService = {
   },
 
   async deleteMeeting(code) {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
+      return workerFetch<void>(APP_CONFIG.api.endpoints.meetingById(code), {
+        method: 'DELETE',
+      });
+    }
+
     await delay(180);
     const normalized = code.trim().toLowerCase();
     const next = readMeetings().filter((m) => m.code.toLowerCase() !== normalized);

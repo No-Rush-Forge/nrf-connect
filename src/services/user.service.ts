@@ -1,6 +1,7 @@
 import { APP_CONFIG } from '../config/app.config';
 import { DEFAULT_PREFERENCES, MOCK_USER } from '../config/mock-data';
 import type { ApiResult, UserPreferences, UserProfile } from '../types';
+import { getStoredAccessToken, supabaseAuthFetch, workerFetch } from './api-client';
 
 export interface UpdateProfilePayload {
   fullName: string;
@@ -28,6 +29,10 @@ const delay = (ms = 280) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const userService: IUserService = {
   async getProfile() {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
+      return workerFetch<UserProfile>(APP_CONFIG.api.endpoints.currentUser);
+    }
+
     try {
       const raw = localStorage.getItem(APP_CONFIG.storageKeys.profile);
       if (raw) {
@@ -40,14 +45,14 @@ export const userService: IUserService = {
   },
 
   async updateProfile(payload) {
-    await delay(360);
     if (!APP_CONFIG.isMockMode && APP_CONFIG.api.configured) {
-      return {
-        ok: false,
-        error: 'Cloudflare Workers profile endpoint is not yet connected.',
-        isMock: false,
-      };
+      return workerFetch<UserProfile>(APP_CONFIG.api.endpoints.updateProfile, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
     }
+
+    await delay(360);
 
     const current = (await this.getProfile()).data ?? MOCK_USER;
     const updated: UserProfile = {
@@ -96,7 +101,20 @@ export const userService: IUserService = {
     return preferences;
   },
 
-  async changePassword(_currentPassword, _newPassword) {
+  async changePassword(_currentPassword, newPassword) {
+    if (!APP_CONFIG.isMockMode && APP_CONFIG.supabase.configured) {
+      const token = getStoredAccessToken();
+      if (!token) {
+        return { ok: false, error: 'You must be signed in to change your password.', isMock: false };
+      }
+      const res = await supabaseAuthFetch(
+        '/user',
+        { method: 'PUT', body: JSON.stringify({ password: newPassword }) },
+        token,
+      );
+      return res.ok ? { ok: true, isMock: false } : { ok: false, error: res.error, isMock: false };
+    }
+
     await delay(360);
     return { ok: true, isMock: true };
   },

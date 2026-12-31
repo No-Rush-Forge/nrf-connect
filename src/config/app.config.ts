@@ -69,10 +69,22 @@ export const APP_CONFIG = {
      * Planned Cloudflare Durable Objects WebSocket route:
      * wss://<worker-host>/api/v1/rooms/:meetingCode/ws?token=<supabase-jwt>
      */
-    buildRoomSocketUrl: (meetingCode: string) =>
-      wsSignalingUrl
-        ? `${wsSignalingUrl.replace(/\/$/, '')}/api/v1/rooms/${encodeURIComponent(meetingCode)}/ws`
-        : '',
+    buildRoomSocketUrl: (meetingCode: string) => {
+      if (!wsSignalingUrl) return '';
+      const base = `${wsSignalingUrl.replace(/\/$/, '')}/api/v1/rooms/${encodeURIComponent(meetingCode)}/ws`;
+      try {
+        const raw = localStorage.getItem('nrf_connect_mock_session_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw) as { accessToken?: string | null };
+          if (parsed?.accessToken) {
+            return `${base}?token=${encodeURIComponent(parsed.accessToken)}`;
+          }
+        }
+      } catch {
+        // Ignore storage read errors.
+      }
+      return base;
+    },
   },
   webrtc: {
     iceServers,
