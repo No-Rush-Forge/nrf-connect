@@ -9,18 +9,18 @@
 const normalizeEnv = (value: string | undefined, fallback = ''): string =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
 
-const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : undefined;
+const hasImportMetaEnv = typeof import.meta !== 'undefined' && Boolean(import.meta.env);
 
-const supabaseUrl = normalizeEnv(env?.VITE_SUPABASE_URL);
-const supabaseAnonKey = normalizeEnv(env?.VITE_SUPABASE_ANON_KEY);
-const apiBaseUrl = normalizeEnv(env?.VITE_API_BASE_URL);
-const wsSignalingUrl = normalizeEnv(env?.VITE_WS_SIGNALING_URL);
-const explicitMockFlag = normalizeEnv(env?.VITE_USE_MOCK_SERVICES, 'true');
+const supabaseUrl = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_SUPABASE_URL : undefined);
+const supabaseAnonKey = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_SUPABASE_ANON_KEY : undefined);
+const apiBaseUrl = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_API_BASE_URL : undefined);
+const wsSignalingUrl = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_WS_SIGNALING_URL : undefined);
+const explicitMockFlag = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_USE_MOCK_SERVICES : undefined, 'true');
 const stunServerUrls = normalizeEnv(
-  env?.VITE_STUN_SERVER_URLS,
+  hasImportMetaEnv ? import.meta.env.VITE_STUN_SERVER_URLS : undefined,
   'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302',
 );
-const turnServerUrl = normalizeEnv(env?.VITE_TURN_SERVER_URL);
+const turnServerUrl = normalizeEnv(hasImportMetaEnv ? import.meta.env.VITE_TURN_SERVER_URL : undefined);
 
 const iceServers: RTCIceServer[] = [
   ...stunServerUrls
