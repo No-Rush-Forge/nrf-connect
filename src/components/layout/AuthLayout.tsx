@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import { APP_CONFIG } from '../../config/app.config';
 import { ASSET_PATHS } from '../../config/mock-data';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BrandLogo } from '../common/BrandLogo';
@@ -79,7 +80,9 @@ export function AuthLayout() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
           <span>© {new Date().getFullYear()} NoRush Forge</span>
-          <span>Development mode active until Supabase is linked</span>
+          {APP_CONFIG.isMockMode && (
+            <span>Development mode active until Supabase is linked</span>
+          )}
         </div>
       </div>
     </div>

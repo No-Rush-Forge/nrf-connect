@@ -13,7 +13,7 @@ import type { FieldErrors } from '../../utils/validation.utils';
 export function LoginPage() {
   useDocumentTitle('Sign in');
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, isMockMode } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,8 +39,10 @@ export function LoginPage() {
     }
 
     notificationService.success(
-      'Signed in (Development Mode)',
-      'Local demo session started. Connect Supabase Auth for production sign-in.',
+      isMockMode ? 'Signed in (Development Mode)' : 'Signed in',
+      isMockMode
+        ? 'Local demo session started. Connect Supabase Auth for production sign-in.'
+        : 'Welcome back to NRF Connect.',
     );
     navigate('/');
   };
@@ -63,22 +65,24 @@ export function LoginPage() {
         </p>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-secondary/70 p-3.5 text-xs leading-5 text-text-secondary">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <div className="space-y-1">
-          <p>
-            Development mock mode is enabled. This form validates credentials locally and does not
-            authenticate against a live Supabase Auth project yet.
-          </p>
-          <button
-            type="button"
-            onClick={handleDemoFill}
-            className="font-medium text-primary hover:underline"
-          >
-            Fill sample credentials
-          </button>
+      {isMockMode && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-secondary/70 p-3.5 text-xs leading-5 text-text-secondary">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="space-y-1">
+            <p>
+              Development mock mode is enabled. This form validates credentials locally and does not
+              authenticate against a live Supabase Auth project yet.
+            </p>
+            <button
+              type="button"
+              onClick={handleDemoFill}
+              className="font-medium text-primary hover:underline"
+            >
+              Fill sample credentials
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {formError && (
         <div
