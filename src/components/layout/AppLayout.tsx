@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_CONFIG } from '../../config/app.config';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -54,7 +54,7 @@ const ROUTE_TITLES: Record<string, string> = {
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, logout, isMockMode } = useAuth();
+  const { user, logout, isMockMode, isLoading, isAuthenticated } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -68,6 +68,10 @@ export function AppLayout() {
     notificationService.info('Signed out', 'You have exited your current session.');
     navigate('/login');
   };
+
+  if (!APP_CONFIG.isMockMode && !isLoading && !isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
   const renderNavContent = (isMobileDrawer = false) => {
     const isCollapsed = isMobileDrawer ? false : collapsed;

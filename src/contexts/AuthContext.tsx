@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
+import { APP_CONFIG } from '../config/app.config';
 import { DEFAULT_PREFERENCES } from '../config/mock-data';
 import { authService, userService } from '../services';
 import type { LoginPayload, RegisterPayload } from '../services/auth.service';
@@ -106,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       preferences,
       isLoading,
       isAuthenticated: Boolean(session),
-      isMockMode: session?.isMockSession ?? true,
+      isMockMode: session ? session.isMockSession : APP_CONFIG.isMockMode,
       login,
       register,
       logout,
